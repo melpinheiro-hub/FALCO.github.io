@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falco • Sistema Freelancer</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --gray-dark: #475569;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 1.75rem;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--gray-dark);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: var(--header-height);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 440px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-logo {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .login-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            background: white;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.8));
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .demands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .demand-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .demand-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .demand-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .demand-header {
+            display: flex;
+            justify-content: between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .demand-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .demand-budget {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .demand-description {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .demand-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .demand-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .status-open { background: #dbeafe; color: #1e40af; }
+        .status-progress { background: #fef3c7; color: #d97706; }
+        .status-completed { background: #d1fae5; color: #065f46; }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 0.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--gray);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #fecaca;
+            font-weight: 500;
+        }
+
+        .success-message {
+            background: #f0fdf4;
+            color: #065f46;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #bbf7d0;
+            font-weight: 500;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* TIMER STYLES */
+        .timer-container {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .timer-sessions {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .session-item:last-child {
+            border-bottom: none;
+        }
+
+        /* CHAT STYLES */
+        .chat-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+            background: #f8fafc;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.4;
+        }
+
+        .message-sent {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-received {
+            background: #f1f5f9;
+            color: var(--dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--primary);
+        }
+
+        /* TIME TRACKING STYLES */
+        .time-entries {
+            margin-top: 2rem;
+        }
+
+        .time-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background: white;
+        }
+
+        .time-entry-info {
+            flex: 1;
+        }
+
+        .time-entry-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .user-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-manager {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge-freelancer {
+            background: var(--success);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .demands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h1 class="login-title">Falco</h1>
+                    <p class="login-subtitle">Sistema profissional para freelancers</p>
+                </div>
+                
+                <div id="loginError" class="error-message hidden"></div>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Senha</label>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Sua senha" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Entrar no Sistema
+                    </button>
+                </form>
+                
+                <div style="text-align: center;">
+                    <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 500;" onclick="showAuthScreen('register')">
+                        Criar conta gratuita
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER SCREEN -->
+    <div id="registerScreen" class="screen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1 class="login-title">Criar Conta</h1>
+                    <p class="login-subtitle">Comece sua jornada freelancer</p>
+                </div>
+                
+                <div id="registerError" class="error-message hidden"></div>
+                
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label class="form-label">Nome Completo</label>
+                        <input type="text" id="registerName" class="form-input" placeholder="Seu nome completo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" id="registerEmail" class="form-input" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Senha</label>
+                        <input type="password" id="registerPassword" class="form-input" placeholder="Mínimo 6 caracteres" required minlength="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Usuário</label>
+                        <select id="registerType" class="form-select" required>
+                            <option value="freelancer">🚀 Freelancer</option>
+                            <option value="manager">💼 Manager/Cliente</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" id="registerBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Criar Minha Conta
+                    </button>
+                </form>
+                
+                <div style="text-align: center;">
+                    <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 500;" onclick="showAuthScreen('login')">
+                        Já tem conta? Entre aqui
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appScreen" class="screen">
+        <div class="app-container">
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                <div class="logo">
+                    <i class="fas fa-rocket"></i>
+                    <span>Falco</span>
+                </div>
+                
+                <nav class="nav-links">
+                    <a class="nav-link active" onclick="showAppScreen('dashboard')">
+                        <i class="fas fa-chart-line"></i>
+                        Dashboard
+                    </a>
+                    <a class="nav-link" onclick="showAppScreen('demands')">
+                        <i class="fas fa-briefcase"></i>
+                        Demandas
+                    </a>
+                    <a class="nav-link" onclick="showAppScreen('timeTracker')">
+                        <i class="fas fa-clock"></i>
+                        Time Tracker
+                    </a>
+                    <a class="nav-link" onclick="showAppScreen('chat')">
+                        <i class="fas fa-comments"></i>
+                        Mensagens
+                    </a>
+                    <a class="nav-link" onclick="showAppScreen('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        Relatórios
+                    </a>
+                    <a class="nav-link" onclick="showAppScreen('profile')">
+                        <i class="fas fa-user"></i>
+                        Meu Perfil
+                    </a>
+                </nav>
+                
+                <div style="margin-top: auto; padding-top: 2rem;">
+                    <button class="btn btn-ghost" style="width: 100%;" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sair
+                    </button>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+                <header class="header">
+                    <div></div>
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <span style="font-weight: 600; color: var(--dark);" id="userName">Usuário</span>
+                        <span class="user-badge" id="userBadge">Freelancer</span>
+                    </div>
+                </header>
+
+                <div class="content">
+                    <!-- DASHBOARD SCREEN -->
+                    <div id="dashboardScreen" class="screen active">
+                        <div class="page-header">
+                            <h1 class="page-title" id="dashboardTitle">Dashboard</h1>
+                            <p class="page-subtitle" id="dashboardSubtitle">Visão geral da sua performance</p>
+                        </div>
+
+                        <div class="stats-grid" id="statsGrid">
+                            <!-- Stats serão carregadas dinamicamente -->
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Minhas Demandas Ativas</h3>
+                                </div>
+                                <div id="myActiveDemands">
+                                    <!-- Demandas serão carregadas dinamicamente -->
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Próximos Prazos</h3>
+                                </div>
+                                <div id="upcomingDeadlines">
+                                    <!-- Prazos serão carregados dinamicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DEMANDS SCREEN -->
+                    <div id="demandsScreen" class="screen">
+                        <div class="page-header">
+                            <h1 class="page-title" id="demandsTitle">Demandas</h1>
+                            <p class="page-subtitle" id="demandsSubtitle">Gerencie todos os projetos</p>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <div class="tabs">
+                                <button class="tab active" onclick="filterDemands('all')">Todas</button>
+                                <button class="tab" onclick="filterDemands('open')">Abertas</button>
+                                <button class="tab" onclick="filterDemands('progress')">Em Andamento</button>
+                                <button class="tab" onclick="filterDemands('completed')">Concluídas</button>
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="showCreateDemandModal()" id="createDemandBtn" style="display: none;">
+                                <i class="fas fa-plus"></i>
+                                Nova Demanda
+                            </button>
+                        </div>
+
+                        <div class="demands-grid" id="demandsGrid">
+                            <!-- Demandas serão carregadas dinamicamente -->
+                        </div>
+                    </div>
+
+                    <!-- TIME TRACKER SCREEN -->
+                    <div id="timeTrackerScreen" class="screen">
+                        <div class="page-header">
+                            <h1 class="page-title">Time Tracker</h1>
+                            <p class="page-subtitle">Controle seu tempo de trabalho</p>
+                        </div>
+
+                        <div class="timer-container">
+                            <div class="timer-display" id="timerDisplay">00:00:00</div>
+                            <div class="timer-controls">
+                                <button class="btn btn-success" onclick="startTimer()" id="startBtn">
+                                    <i class="fas fa-play"></i> Iniciar
+                                </button>
+                                <button class="btn btn-warning" onclick="pauseTimer()" id="pauseBtn" disabled>
+                                    <i class="fas fa-pause"></i> Pausar
+                                </button>
+                                <button class="btn btn-danger" onclick="stopTimer()" id="stopBtn" disabled>
+                                    <i class="fas fa-stop"></i> Parar
+                                </button>
+                                <button class="btn btn-primary" onclick="showAddManualTimeModal()">
+                                    <i class="fas fa-plus"></i> Adicionar Tempo
+                                </button>
+                            </div>
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label class="form-label" style="color: white;">Projeto Relacionado</label>
+                                <select id="timerProject" class="form-select">
+                                    <option value="">Selecionar projeto...</option>
+                                </select>
+                            </div>
+                            <div class="timer-sessions">
+                                <h4 style="margin-bottom: 1rem; color: white;">Sessão Atual</h4>
+                                <div id="currentSession">
+                                    <div class="session-item">
+                                        <span>Projeto:</span>
+                                        <span id="currentProject">Nenhum</span>
+                                    </div>
+                                    <div class="session-item">
+                                        <span>Iniciado:</span>
+                                        <span id="sessionStart">--:--:--</span>
+                                    </div>
+                                    <div class="session-item">
+                                        <span>Tempo decorrido:</span>
+                                        <span id="sessionElapsed">00:00:00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Registros de Tempo</h3>
+                                <button class="btn btn-primary btn-sm" onclick="generateTimeReport()">
+                                    <i class="fas fa-file-pdf"></i> Gerar Relatório PDF
+                                </button>
+                            </div>
+                            <div class="time-entries" id="timeEntries">
+                                <!-- Registros de tempo serão carregados aqui -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHAT SCREEN -->
+                    <div id="chatScreen" class="screen">
+                        <div class="page-header">
+                            <h1 class="page-title">Mensagens</h1>
+                            <p class="page-subtitle">Comunique-se com gestores e clientes</p>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card">
+                                <h3 class="card-title" style="margin-bottom: 1rem;">Conversas</h3>
+                                <div id="chatList">
+                                    <!-- Lista de conversas será carregada aqui -->
+                                </div>
+                            </div>
+                            
+                            <div class="chat-container">
+                                <div class="chat-header">
+                                    <strong id="currentChat">Selecione uma conversa</strong>
+                                </div>
+                                <div class="chat-messages" id="chatMessages">
+                                    <!-- Mensagens serão carregadas aqui -->
+                                </div>
+                                <div class="chat-input">
+                                    <input type="text" id="messageInput" placeholder="Digite sua mensagem..." disabled onkeypress="handleChatKeyPress(event)">
+                                    <button class="btn btn-primary" onclick="sendMessage()" id="sendMessageBtn" disabled>
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REPORTS SCREEN -->
+                    <div id="reportsScreen" class="screen">
+                        <div class="page-header">
+                            <h1 class="page-title">Relatórios</h1>
+                            <p class="page-subtitle">Analytics e métricas de performance</p>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Relatório de Horas Trabalhadas</h3>
+                                <button class="btn btn-primary" onclick="generateDetailedReport()">
+                                    <i class="fas fa-file-pdf"></i> Gerar Relatório Completo
+                                </button>
+                            </div>
+                            
+                            <div class="grid-3">
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-number" id="totalHours">0h</div>
+                                    <div class="stat-label">Total de Horas</div>
+                                </div>
+                                
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-calendar"></i>
+                                    </div>
+                                    <div class="stat-number" id="monthHours">0h</div>
+                                    <div class="stat-label">Este Mês</div>
+                                </div>
+                                
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <div class="stat-number" id="estimatedRevenue">R$ 0</div>
+                                    <div class="stat-label">Faturamento Estimado</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 2rem;">
+                                <h4 style="margin-bottom: 1rem;">Horas por Projeto</h4>
+                                <div id="hoursByProject">
+                                    <!-- Gráfico de horas por projeto -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROFILE SCREEN -->
+                    <div id="profileScreen" class="screen">
+                        <div class="page-header">
+                            <h1 class="page-title">Meu Perfil</h1>
+                            <p class="page-subtitle">Gerencie suas informações pessoais e profissionais</p>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Informações Pessoais</h3>
+                                </div>
+                                <form onsubmit="updateProfile(event)">
+                                    <div class="form-group">
+                                        <label class="form-label">Nome Completo</label>
+                                        <input type="text" id="profileName" class="form-input" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">E-mail</label>
+                                        <input type="email" id="profileEmail" class="form-input" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Telefone</label>
+                                        <input type="tel" id="profilePhone" class="form-input">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Localização</label>
+                                        <input type="text" id="profileLocation" class="form-input">
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                        <i class="fas fa-save"></i>
+                                        Salvar Alterações
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Informações Profissionais</h3>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Título Profissional</label>
+                                    <input type="text" id="profileTitle" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Taxa por Hora (R$)</label>
+                                    <input type="number" id="profileHourlyRate" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Habilidades</label>
+                                    <input type="text" id="profileSkills" class="form-input">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Bio</label>
+                                    <textarea id="profileBio" class="form-textarea"></textarea>
+                                </div>
+                                
+                                <button class="btn btn-success" style="width: 100%;" onclick="updateProfessionalInfo()">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Atualizar Perfil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CRIAR DEMANDA -->
+    <div id="createDemandModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1.5rem; color: var(--dark);">Nova Demanda</h3>
+            <form onsubmit="createDemand(event)">
+                <div class="form-group">
+                    <label class="form-label">Título do Projeto</label>
+                    <input type="text" id="demandTitle" class="form-input" placeholder="Ex: Site Institucional" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <textarea id="demandDescription" class="form-textarea" placeholder="Descreva o projeto..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Orçamento (R$)</label>
+                    <input type="number" id="demandBudget" class="form-input" step="0.01" placeholder="0.00" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Prazo de Entrega</label>
+                    <input type="date" id="demandDeadline" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Etapas do Projeto (separadas por vírgula)</label>
+                    <textarea id="demandSteps" class="form-textarea" placeholder="Ex: Design UI/UX, Desenvolvimento Frontend, Desenvolvimento Backend, Testes, Deploy" required></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Criar Demanda
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR DEMANDA -->
+    <div id="editDemandModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1.5rem; color: var(--dark);">Editar Demanda</h3>
+            <form onsubmit="updateDemand(event)">
+                <input type="hidden" id="editDemandId">
+                <div class="form-group">
+                    <label class="form-label">Título do Projeto</label>
+                    <input type="text" id="editDemandTitle" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Descrição</label>
+                    <textarea id="editDemandDescription" class="form-textarea" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Orçamento (R$)</label>
+                    <input type="number" id="editDemandBudget" class="form-input" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Prazo de Entrega</label>
+                    <input type="date" id="editDemandDeadline" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="editDemandStatus" class="form-select" required>
+                        <option value="open">Aberta</option>
+                        <option value="progress">Em Andamento</option>
+                        <option value="completed">Concluída</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Salvar Alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ADICIONAR TEMPO MANUAL -->
+    <div id="addManualTimeModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1.5rem; color: var(--dark);">Adicionar Tempo Manualmente</h3>
+            <form onsubmit="addManualTime(event)">
+                <div class="form-group">
+                    <label class="form-label">Projeto</label>
+                    <select id="manualTimeProject" class="form-select" required>
+                        <option value="">Selecionar projeto...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Data</label>
+                    <input type="date" id="manualTimeDate" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Horas Trabalhadas</label>
+                    <input type="number" id="manualTimeHours" class="form-input" step="0.25" min="0.25" max="24" placeholder="2.5" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Descrição do Trabalho</label>
+                    <textarea id="manualTimeDescription" class="form-textarea" placeholder="Descreva o que foi feito..." required></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeManualTimeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Adicionar Tempo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DETALHES DA DEMANDA -->
+    <div id="demandDetailsModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1.5rem; color: var(--dark);" id="demandDetailsTitle">Detalhes da Demanda</h3>
+            
+            <div id="demandDetailsContent">
+                <!-- Conteúdo será carregado dinamicamente -->
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeDetailsModal()">Fechar</button>
+                <button type="button" class="btn btn-primary" onclick="startTimerForDemand()" id="startTimerForDemandBtn">
+                    <i class="fas fa-play"></i> Iniciar Timer
+                </button>
+                <button type="button" class="btn btn-warning" onclick="showEditDemandModal()" id="editDemandBtn" style="display: none;">
+                    <i class="fas fa-edit"></i> Editar Demanda
+                </button>
+                <button type="button" class="btn btn-danger" onclick="deleteDemand()" id="deleteDemandBtn" style="display: none;">
+                    <i class="fas fa-trash"></i> Excluir Demanda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // CONFIGURAÇÃO DO SUPABASE
+        // =============================================
+        const SUPABASE_URL = 'https://your-project.supabase.co';
+        const SUPABASE_KEY = 'your-anon-key';
+        
+        let supabase;
+        try {
+            supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (error) {
+            console.log('Supabase não configurado - usando localStorage');
+        }
+
+        // =============================================
+        // SISTEMA DE ESTADO E DADOS
+        // =============================================
+        let currentUser = null;
+        let userProfile = null;
+        let allDemands = [];
+        let currentDemandFilter = 'all';
+        let timerInterval = null;
+        let timerRunning = false;
+        let timerPaused = false;
+        let timerStartTime = null;
+        let timerElapsed = 0;
+        let currentTimerProject = null;
+        let timeEntries = [];
+        let currentChat = null;
+
+        // =============================================
+        // SISTEMA DE AUTENTICAÇÃO
+        // =============================================
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            document.getElementById('loginError').classList.add('hidden');
+            
+            try {
+                const users = JSON.parse(localStorage.getItem('falco_users') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    currentUser = {
+                        id: user.id,
+                        email: user.email,
+                        name: user.name,
+                        type: user.type
+                    };
+                    
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    await loadUserProfile();
+                    
+                    document.getElementById('loginScreen').classList.remove('active');
+                    document.getElementById('appScreen').classList.add('active');
+                    
+                    updateUI();
+                    await loadDashboardData();
+                    await loadTimeEntries();
+                    await loadProjectsForTimeTracking();
+                    await updateReportsData();
+                    await loadChatList();
+                    
+                    document.getElementById('loginEmail').value = '';
+                    document.getElementById('loginPassword').value = '';
+                } else {
+                    document.getElementById('loginError').textContent = 'E-mail ou senha incorretos';
+                    document.getElementById('loginError').classList.remove('hidden');
+                }
+                
+            } catch (error) {
+                console.error('Erro no login:', error);
+                document.getElementById('loginError').textContent = 'Erro ao fazer login';
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const userType = document.getElementById('registerType').value;
+            
+            document.getElementById('registerError').classList.add('hidden');
+            
+            if (password.length < 6) {
+                document.getElementById('registerError').textContent = 'A senha deve ter pelo menos 6 caracteres';
+                document.getElementById('registerError').classList.remove('hidden');
+                return;
+            }
+            
+            try {
+                const users = JSON.parse(localStorage.getItem('falco_users') || '[]');
+                if (users.find(u => u.email === email)) {
+                    document.getElementById('registerError').textContent = 'Este e-mail já está cadastrado';
+                    document.getElementById('registerError').classList.remove('hidden');
+                    return;
+                }
+                
+                const newUser = {
+                    id: 'user_' + Date.now(),
+                    email: email,
+                    name: name,
+                    password: password,
+                    type: userType
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('falco_users', JSON.stringify(users));
+                
+                currentUser = {
+                    id: newUser.id,
+                    email: newUser.email,
+                    name: newUser.name,
+                    type: newUser.type
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                userProfile = {
+                    id: currentUser.id,
+                    email: email,
+                    full_name: name,
+                    user_type: userType,
+                    phone: '',
+                    location: '',
+                    title: userType === 'freelancer' ? 'Freelancer' : 'Manager',
+                    hourly_rate: userType === 'freelancer' ? 50 : 0,
+                    skills: '',
+                    bio: ''
+                };
+                
+                saveUserProfile();
+                
+                if (userType === 'manager') {
+                    const initialDemands = [
+                        {
+                            id: 'demand_' + Date.now(),
+                            title: "Meu Primeiro Projeto",
+                            description: "Este é meu primeiro projeto no sistema Falco.",
+                            budget: 5000.00,
+                            status: "open",
+                            client: "Minha Empresa",
+                            deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                            created_by: currentUser.id,
+                            steps: [
+                                { id: 1, text: "Planejamento do projeto", completed: false },
+                                { id: 2, text: "Definição de requisitos", completed: false },
+                                { id: 3, text: "Desenvolvimento", completed: false },
+                                { id: 4, text: "Testes", completed: false },
+                                { id: 5, text: "Entrega", completed: false }
+                            ],
+                            created_at: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(`demands_${currentUser.id}`, JSON.stringify(initialDemands));
+                }
+                
+                localStorage.setItem(`timeEntries_${currentUser.id}`, JSON.stringify([]));
+                
+                alert(`✅ Conta criada com sucesso!\nBem-vindo(a), ${name}!`);
+                
+                document.getElementById('registerScreen').classList.remove('active');
+                document.getElementById('appScreen').classList.add('active');
+                
+                updateUI();
+                await loadDashboardData();
+                
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+                
+            } catch (error) {
+                console.error('Erro no registro:', error);
+                document.getElementById('registerError').textContent = 'Erro ao criar conta';
+                document.getElementById('registerError').classList.remove('hidden');
+            }
+        }
+
+        async function loadUserProfile() {
+            try {
+                const savedProfile = localStorage.getItem(`profile_${currentUser.id}`);
+                if (savedProfile) {
+                    userProfile = JSON.parse(savedProfile);
+                } else {
+                    userProfile = {
+                        id: currentUser.id,
+                        email: currentUser.email,
+                        full_name: currentUser.name,
+                        user_type: currentUser.type,
+                        phone: '',
+                        location: '',
+                        title: currentUser.type === 'freelancer' ? 'Freelancer' : 'Manager',
+                        hourly_rate: currentUser.type === 'freelancer' ? 50 : 0,
+                        skills: '',
+                        bio: ''
+                    };
+                    saveUserProfile();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar perfil:', error);
+            }
+        }
+
+        function saveUserProfile() {
+            localStorage.setItem(`profile_${userProfile.id}`, JSON.stringify(userProfile));
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            userProfile = null;
+            document.getElementById('appScreen').classList.remove('active');
+            document.getElementById('loginScreen').classList.add('active');
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // =============================================
+        // SISTEMA DE DEMANDAS - CORRIGIDO
+        // =============================================
+        async function loadDemandsData() {
+            try {
+                await loadDemandsFromLocalStorage();
+                updateDemandsUI();
+                updateDashboardDemands();
+            } catch (error) {
+                console.error('Erro ao carregar demandas:', error);
+                await loadDemandsFromLocalStorage();
+            }
+        }
+
+        async function loadDemandsFromLocalStorage() {
+            const users = JSON.parse(localStorage.getItem('falco_users') || '[]');
+            allDemands = [];
+            
+            for (const user of users) {
+                const userDemands = JSON.parse(localStorage.getItem(`demands_${user.id}`) || '[]');
+                allDemands = [...allDemands, ...userDemands];
+            }
+            
+            if (allDemands.length === 0) {
+                allDemands = [
+                    {
+                        id: 'demo_1',
+                        title: "Site Institucional Responsivo",
+                        description: "Desenvolvimento de site institucional moderno e responsivo.",
+                        budget: 3500.00,
+                        status: "open",
+                        client: "Tech Solutions",
+                        deadline: "2024-12-10",
+                        created_by: "demo_manager",
+                        steps: [
+                            { id: 1, text: "Análise de requisitos", completed: true },
+                            { id: 2, text: "Design UI/UX", completed: true },
+                            { id: 3, text: "Desenvolvimento Frontend", completed: false },
+                            { id: 4, text: "Desenvolvimento Backend", completed: false },
+                            { id: 5, text: "Testes e ajustes", completed: false }
+                        ],
+                        created_at: "2024-01-01"
+                    }
+                ];
+            }
+        }
+
+        async function createDemand(event) {
+            event.preventDefault();
+            
+            if (userProfile.user_type !== 'manager') {
+                alert('Apenas gerentes podem criar demandas!');
+                return;
+            }
+
+            const title = document.getElementById('demandTitle').value;
+            const description = document.getElementById('demandDescription').value;
+            const budget = parseFloat(document.getElementById('demandBudget').value);
+            const deadline = document.getElementById('demandDeadline').value;
+            const stepsText = document.getElementById('demandSteps').value;
+
+            const steps = stepsText.split(',').map((step, index) => ({
+                id: index + 1,
+                text: step.trim(),
+                completed: false
+            }));
+
+            const newDemand = {
+                id: 'demand_' + Date.now(),
+                title: title,
+                description: description,
+                budget: budget,
+                status: 'open',
+                client: userProfile.full_name,
+                deadline: deadline,
+                created_by: currentUser.id,
+                steps: steps,
+                created_at: new Date().toISOString()
+            };
+
+            allDemands.unshift(newDemand);
+            
+            await saveDemands();
+            updateDemandsUI();
+            updateDashboardDemands();
+            closeModal();
+
+            document.getElementById('demandTitle').value = '';
+            document.getElementById('demandDescription').value = '';
+            document.getElementById('demandBudget').value = '';
+            document.getElementById('demandDeadline').value = '';
+            document.getElementById('demandSteps').value = '';
+
+            alert('Demanda criada com sucesso!');
+        }
+
+        async function saveDemands() {
+            const userDemands = allDemands.filter(demand => demand.created_by === currentUser.id);
+            localStorage.setItem(`demands_${currentUser.id}`, JSON.stringify(userDemands));
+        }
+
+        // =============================================
+        // SISTEMA DE CHAT CORRIGIDO
+        // =============================================
+        function loadChatList() {
+            const container = document.getElementById('chatList');
+            
+            const userDemands = allDemands.filter(demand => {
+                if (userProfile.user_type === 'manager') {
+                    return demand.created_by === currentUser.id;
+                } else {
+                    return true;
+                }
+            });
+
+            if (userDemands.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                        <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Nenhuma conversa disponível</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            userDemands.forEach(demand => {
+                const otherPerson = userProfile.user_type === 'manager' ? 
+                    'Freelancer' : getManagerName(demand.created_by);
+
+                html += `
+                    <div style="cursor: pointer; padding: 1rem; border-bottom: 1px solid var(--gray-light); border-radius: 8px; margin-bottom: 0.5rem; background: #f8fafc;" 
+                         onclick="selectChat('${demand.id}')">
+                        <div style="font-weight: 600; color: var(--dark);">${demand.title}</div>
+                        <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.25rem;">
+                            <i class="fas fa-user"></i> Com: ${otherPerson}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getManagerName(managerId) {
+            const users = JSON.parse(localStorage.getItem('falco_users') || '[]');
+            const manager = users.find(u => u.id === managerId);
+            return manager ? manager.name : 'Gestor';
+        }
+
+        function selectChat(demandId) {
+            currentChat = demandId;
+            const demand = allDemands.find(d => d.id === demandId);
+            
+            if (!demand) return;
+            
+            document.getElementById('currentChat').textContent = demand.title;
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendMessageBtn').disabled = false;
+            
+            loadChatMessages(demandId);
+        }
+
+        function loadChatMessages(demandId) {
+            const container = document.getElementById('chatMessages');
+            const chatKey = `chat_${demandId}`;
+            
+            const messages = JSON.parse(localStorage.getItem(chatKey) || '[]');
+            
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                        <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Nenhuma mensagem ainda</p>
+                        <p style="font-size: 0.9rem;">Seja o primeiro a enviar uma mensagem!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = messages.map(msg => `
+                <div class="message ${msg.senderId === currentUser.id ? 'message-sent' : 'message-received'}">
+                    <div style="font-size: 0.8rem; margin-bottom: 0.25rem; opacity: 0.8;">
+                        ${msg.senderName} • ${new Date(msg.timestamp).toLocaleString('pt-BR')}
+                    </div>
+                    ${msg.text}
+                </div>
+            `).join('');
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!currentChat) return;
+            
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const chatKey = `chat_${currentChat}`;
+            const messages = JSON.parse(localStorage.getItem(chatKey) || '[]');
+            const demand = allDemands.find(d => d.id === currentChat);
+            
+            const newMessage = {
+                id: 'msg_' + Date.now(),
+                text: text,
+                senderId: currentUser.id,
+                senderName: userProfile.full_name,
+                senderType: userProfile.user_type,
+                timestamp: new Date().toISOString(),
+                demandId: currentChat
+            };
+            
+            messages.push(newMessage);
+            localStorage.setItem(chatKey, JSON.stringify(messages));
+            
+            input.value = '';
+            loadChatMessages(currentChat);
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE EDIÇÃO E EXCLUSÃO CORRIGIDO
+        // =============================================
+        function showEditDemandModal() {
+            const demandTitle = document.getElementById('demandDetailsTitle').textContent;
+            const demand = allDemands.find(d => d.title === demandTitle);
+            
+            if (!demand) return;
+            
+            if (demand.created_by !== currentUser.id) {
+                alert('Apenas o criador da demanda pode editá-la!');
+                return;
+            }
+            
+            document.getElementById('editDemandId').value = demand.id;
+            document.getElementById('editDemandTitle').value = demand.title;
+            document.getElementById('editDemandDescription').value = demand.description;
+            document.getElementById('editDemandBudget').value = demand.budget;
+            document.getElementById('editDemandDeadline').value = demand.deadline;
+            document.getElementById('editDemandStatus').value = demand.status;
+            
+            document.getElementById('editDemandModal').classList.remove('hidden');
+            document.getElementById('demandDetailsModal').classList.add('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editDemandModal').classList.add('hidden');
+        }
+
+        async function updateDemand(event) {
+            event.preventDefault();
+            
+            const demandId = document.getElementById('editDemandId').value;
+            const title = document.getElementById('editDemandTitle').value;
+            const description = document.getElementById('editDemandDescription').value;
+            const budget = parseFloat(document.getElementById('editDemandBudget').value);
+            const deadline = document.getElementById('editDemandDeadline').value;
+            const status = document.getElementById('editDemandStatus').value;
+
+            const demandIndex = allDemands.findIndex(d => d.id === demandId);
+            if (demandIndex !== -1) {
+                allDemands[demandIndex] = {
+                    ...allDemands[demandIndex],
+                    title,
+                    description,
+                    budget,
+                    deadline,
+                    status
+                };
+                
+                await saveDemands();
+                updateDemandsUI();
+                updateDashboardDemands();
+                closeEditModal();
+                
+                alert('Demanda atualizada com sucesso!');
+            }
+        }
+
+        async function deleteDemand() {
+            const demandTitle = document.getElementById('demandDetailsTitle').textContent;
+            const demand = allDemands.find(d => d.title === demandTitle);
+            
+            if (!demand) return;
+            
+            if (!confirm(`Tem certeza que deseja excluir a demanda "${demand.title}"? Esta ação não pode ser desfeita.`)) {
+                return;
+            }
+            
+            allDemands = allDemands.filter(d => d.id !== demand.id);
+            await saveDemands();
+            
+            closeDetailsModal();
+            updateDemandsUI();
+            updateDashboardDemands();
+            
+            alert('Demanda excluída com sucesso!');
+        }
+
+        // =============================================
+        // FUNÇÕES DE UI ATUALIZADAS
+        // =============================================
+        function showDemandDetails(demandId) {
+            const demand = allDemands.find(d => d.id === demandId);
+            if (!demand) return;
+
+            document.getElementById('demandDetailsTitle').textContent = demand.title;
+            
+            const content = document.getElementById('demandDetailsContent');
+            content.innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <strong>Cliente:</strong>
+                            <div>${demand.client}</div>
+                        </div>
+                        <div>
+                            <strong>Orçamento:</strong>
+                            <div style="color: var(--primary); font-weight: 600;">R$ ${demand.budget.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <strong>Prazo:</strong>
+                            <div>${new Date(demand.deadline).toLocaleDateString('pt-BR')}</div>
+                        </div>
+                        <div>
+                            <strong>Status:</strong>
+                            <div class="demand-status status-${demand.status}" style="display: inline-block;">
+                                ${getStatusText(demand.status)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <strong>Descrição:</strong>
+                    <p style="margin-top: 0.5rem; color: var(--gray);">${demand.description}</p>
+                </div>
+
+                <div>
+                    <strong>Etapas do Projeto:</strong>
+                    <div style="margin-top: 0.5rem;">
+                        ${demand.steps.map(step => `
+                            <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border-bottom: 1px solid var(--gray-light);">
+                                <input type="checkbox" ${step.completed ? 'checked' : ''} 
+                                       onchange="toggleStep('${demand.id}', ${step.id})"
+                                       style="cursor: pointer;" 
+                                       ${demand.created_by !== currentUser.id ? 'disabled' : ''}>
+                                <span style="${step.completed ? 'text-decoration: line-through; color: var(--gray);' : ''}">
+                                    ${step.text}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            const editBtn = document.getElementById('editDemandBtn');
+            const deleteBtn = document.getElementById('deleteDemandBtn');
+            
+            if (userProfile.user_type === 'manager' && demand.created_by === currentUser.id) {
+                editBtn.style.display = 'inline-block';
+                deleteBtn.style.display = 'inline-block';
+            } else {
+                editBtn.style.display = 'none';
+                deleteBtn.style.display = 'none';
+            }
+
+            document.getElementById('demandDetailsModal').classList.remove('hidden');
+        }
+
+        function updateUI() {
+            if (currentUser && userProfile) {
+                document.getElementById('userName').textContent = userProfile.full_name;
+                document.getElementById('userAvatar').textContent = userProfile.full_name.charAt(0).toUpperCase();
+                
+                const badge = document.getElementById('userBadge');
+                badge.textContent = userProfile.user_type === 'manager' ? 'Manager' : 'Freelancer';
+                badge.className = `user-badge badge-${userProfile.user_type}`;
+                
+                const createDemandBtn = document.getElementById('createDemandBtn');
+                if (userProfile.user_type === 'manager') {
+                    createDemandBtn.style.display = 'inline-block';
+                    document.getElementById('demandsTitle').textContent = 'Meus Projetos';
+                    document.getElementById('demandsSubtitle').textContent = 'Gerencie seus projetos';
+                } else {
+                    createDemandBtn.style.display = 'none';
+                    document.getElementById('demandsTitle').textContent = 'Demandas Disponíveis';
+                    document.getElementById('demandsSubtitle').textContent = 'Encontre projetos para trabalhar';
+                }
+            }
+        }
+
+        // =============================================
+        // FUNÇÕES UTILITÁRIAS
+        // =============================================
+        function calculateProgress(steps) {
+            if (!steps || steps.length === 0) return 0;
+            const completed = steps.filter(step => step.completed).length;
+            return Math.round((completed / steps.length) * 100);
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'open': 'Aberta',
+                'progress': 'Em Andamento',
+                'completed': 'Concluída'
+            };
+            return statusMap[status] || status;
+        }
+
+        function showCreateDemandModal() {
+            if (userProfile.user_type !== 'manager') {
+                alert('Apenas gerentes podem criar demandas!');
+                return;
+            }
+            document.getElementById('createDemandModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('createDemandModal').classList.add('hidden');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('demandDetailsModal').classList.add('hidden');
+        }
+
+        function closeManualTimeModal() {
+            document.getElementById('addManualTimeModal').classList.add('hidden');
+        }
+
+        function showAuthScreen(screen) {
+            document.getElementById('loginScreen').classList.remove('active');
+            document.getElementById('registerScreen').classList.remove('active');
+            document.getElementById('appScreen').classList.remove('active');
+            
+            if (screen === 'login') {
+                document.getElementById('loginScreen').classList.add('active');
+            } else if (screen === 'register') {
+                document.getElementById('registerScreen').classList.add('active');
+            }
+        }
+
+        function showAppScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('appScreen').classList.add('active');
+            
+            document.querySelectorAll('#dashboardScreen, #demandsScreen, #timeTrackerScreen, #chatScreen, #reportsScreen, #profileScreen')
+                .forEach(s => s.classList.remove('active'));
+            
+            document.getElementById(screen + 'Screen').classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            switch(screen) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'demands':
+                    loadDemandsData();
+                    break;
+                case 'timeTracker':
+                    loadTimeEntries();
+                    loadProjectsForTimeTracking();
+                    break;
+                case 'chat':
+                    loadChatList();
+                    break;
+                case 'reports':
+                    updateReportsData();
+                    break;
+                case 'profile':
+                    loadProfileData();
+                    break;
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE DASHBOARD
+        // =============================================
+        async function loadDashboardData() {
+            await loadDemandsData();
+            updateDashboardStats();
+            updateDashboardDemands();
+        }
+
+        function updateDashboardStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            
+            if (userProfile.user_type === 'manager') {
+                const myDemands = allDemands.filter(d => d.created_by === currentUser.id);
+                const openDemands = myDemands.filter(d => d.status === 'open').length;
+                const progressDemands = myDemands.filter(d => d.status === 'progress').length;
+                const completedDemands = myDemands.filter(d => d.status === 'completed').length;
+                const totalBudget = myDemands.reduce((sum, d) => sum + d.budget, 0);
+
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div class="stat-number">${myDemands.length}</div>
+                        <div class="stat-label">Total de Projetos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="stat-number">${openDemands}</div>
+                        <div class="stat-label">Projetos Abertos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-number">${progressDemands}</div>
+                        <div class="stat-label">Em Andamento</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">${completedDemands}</div>
+                        <div class="stat-label">Concluídos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-number">R$ ${totalBudget.toFixed(2)}</div>
+                        <div class="stat-label">Orçamento Total</div>
+                    </div>
+                `;
+            } else {
+                const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+                const totalHours = timeEntries.reduce((sum, entry) => sum + entry.hours, 0);
+                const monthlyHours = timeEntries
+                    .filter(entry => {
+                        const entryDate = new Date(entry.date);
+                        const now = new Date();
+                        return entryDate.getMonth() === now.getMonth() && 
+                               entryDate.getFullYear() === now.getFullYear();
+                    })
+                    .reduce((sum, entry) => sum + entry.hours, 0);
+                const activeProjects = [...new Set(timeEntries.map(entry => entry.projectId))].length;
+                const estimatedRevenue = totalHours * (userProfile.hourly_rate || 50);
+
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number">${totalHours.toFixed(1)}h</div>
+                        <div class="stat-label">Horas Totais</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-number">${monthlyHours.toFixed(1)}h</div>
+                        <div class="stat-label">Horas Este Mês</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <div class="stat-number">${activeProjects}</div>
+                        <div class="stat-label">Projetos Ativos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-number">R$ ${estimatedRevenue.toFixed(2)}</div>
+                        <div class="stat-label">Faturamento Estimado</div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateDashboardDemands() {
+            const myActiveDemands = document.getElementById('myActiveDemands');
+            const upcomingDeadlines = document.getElementById('upcomingDeadlines');
+
+            if (userProfile.user_type === 'manager') {
+                const activeDemands = allDemands
+                    .filter(d => d.created_by === currentUser.id && d.status !== 'completed')
+                    .slice(0, 5);
+
+                if (activeDemands.length === 0) {
+                    myActiveDemands.innerHTML = `
+                        <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                            <i class="fas fa-briefcase" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Nenhuma demanda ativa</p>
+                            <button class="btn btn-primary btn-sm" onclick="showCreateDemandModal()" style="margin-top: 1rem;">
+                                Criar Primeira Demanda
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    myActiveDemands.innerHTML = activeDemands.map(demand => `
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--gray-light); cursor: pointer;" 
+                             onclick="showDemandDetails('${demand.id}')">
+                            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                                <strong style="color: var(--dark);">${demand.title}</strong>
+                                <span class="demand-status status-${demand.status}" style="font-size: 0.8rem;">
+                                    ${getStatusText(demand.status)}
+                                </span>
+                            </div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                R$ ${demand.budget.toFixed(2)} • ${new Date(demand.deadline).toLocaleDateString('pt-BR')}
+                            </div>
+                            <div style="margin-top: 0.5rem;">
+                                <div style="background: var(--gray-light); border-radius: 10px; height: 6px;">
+                                    <div style="background: var(--primary); height: 100%; border-radius: 10px; width: ${calculateProgress(demand.steps)}%;"></div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--gray); text-align: right; margin-top: 0.25rem;">
+                                    ${calculateProgress(demand.steps)}% concluído
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                const upcoming = allDemands
+                    .filter(d => d.created_by === currentUser.id && d.status !== 'completed')
+                    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+                    .slice(0, 5);
+
+                if (upcoming.length === 0) {
+                    upcomingDeadlines.innerHTML = `
+                        <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                            <i class="fas fa-calendar" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Nenhum prazo próximo</p>
+                        </div>
+                    `;
+                } else {
+                    upcomingDeadlines.innerHTML = upcoming.map(demand => `
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--gray-light); cursor: pointer;" 
+                             onclick="showDemandDetails('${demand.id}')">
+                            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                                <strong style="color: var(--dark);">${demand.title}</strong>
+                                <span style="color: var(--danger); font-size: 0.9rem; font-weight: 600;">
+                                    ${new Date(demand.deadline).toLocaleDateString('pt-BR')}
+                                </span>
+                            </div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                ${getStatusText(demand.status)}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+            } else {
+                const availableDemands = allDemands
+                    .filter(d => d.status === 'open')
+                    .slice(0, 5);
+
+                if (availableDemands.length === 0) {
+                    myActiveDemands.innerHTML = `
+                        <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                            <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Nenhuma demanda disponível</p>
+                        </div>
+                    `;
+                } else {
+                    myActiveDemands.innerHTML = availableDemands.map(demand => `
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--gray-light); cursor: pointer;" 
+                             onclick="showDemandDetails('${demand.id}')">
+                            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                                <strong style="color: var(--dark);">${demand.title}</strong>
+                                <span style="color: var(--primary); font-weight: 600;">
+                                    R$ ${demand.budget.toFixed(2)}
+                                </span>
+                            </div>
+                            <div style="color: var(--gray); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                ${demand.client}
+                            </div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                <i class="fas fa-clock"></i> Prazo: ${new Date(demand.deadline).toLocaleDateString('pt-BR')}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                const workingDemands = allDemands
+                    .filter(d => {
+                        const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+                        return timeEntries.some(entry => entry.projectId === d.id);
+                    })
+                    .slice(0, 5);
+
+                if (workingDemands.length === 0) {
+                    upcomingDeadlines.innerHTML = `
+                        <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                            <i class="fas fa-calendar" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Nenhum projeto ativo</p>
+                        </div>
+                    `;
+                } else {
+                    upcomingDeadlines.innerHTML = workingDemands.map(demand => `
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--gray-light); cursor: pointer;" 
+                             onclick="showDemandDetails('${demand.id}')">
+                            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.5rem;">
+                                <strong style="color: var(--dark);">${demand.title}</strong>
+                                <span style="color: var(--danger); font-size: 0.9rem; font-weight: 600;">
+                                    ${new Date(demand.deadline).toLocaleDateString('pt-BR')}
+                                </span>
+                            </div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                ${getStatusText(demand.status)}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE DEMANDAS - UI
+        // =============================================
+        function filterDemands(filter) {
+            currentDemandFilter = filter;
+            
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateDemandsUI();
+        }
+
+        function updateDemandsUI() {
+            const container = document.getElementById('demandsGrid');
+            
+            let filteredDemands = allDemands;
+            
+            if (currentDemandFilter !== 'all') {
+                filteredDemands = allDemands.filter(d => d.status === currentDemandFilter);
+            }
+            
+            if (userProfile.user_type === 'manager') {
+                filteredDemands = filteredDemands.filter(d => d.created_by === currentUser.id);
+            }
+
+            if (filteredDemands.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--gray);">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <h3 style="margin-bottom: 0.5rem;">Nenhuma demanda encontrada</h3>
+                        <p>${userProfile.user_type === 'manager' ? 'Crie sua primeira demanda!' : 'Nenhuma demanda disponível no momento.'}</p>
+                        ${userProfile.user_type === 'manager' ? 
+                            `<button class="btn btn-primary" onclick="showCreateDemandModal()" style="margin-top: 1rem;">
+                                <i class="fas fa-plus"></i> Criar Primeira Demanda
+                            </button>` : ''
+                        }
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredDemands.map(demand => `
+                <div class="demand-card" onclick="showDemandDetails('${demand.id}')">
+                    <div class="demand-header">
+                        <div>
+                            <h3 class="demand-title">${demand.title}</h3>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                <i class="fas fa-building"></i> ${demand.client}
+                            </div>
+                        </div>
+                        <div class="demand-budget">R$ ${demand.budget.toFixed(2)}</div>
+                    </div>
+                    
+                    <p class="demand-description">${demand.description}</p>
+                    
+                    <div class="demand-meta">
+                        <div>
+                            <div style="color: var(--gray); font-size: 0.9rem;">
+                                <i class="fas fa-clock"></i> Prazo: ${new Date(demand.deadline).toLocaleDateString('pt-BR')}
+                            </div>
+                        </div>
+                        <div class="demand-status status-${demand.status}">
+                            ${getStatusText(demand.status)}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-size: 0.9rem; color: var(--gray);">Progresso</span>
+                            <span style="font-size: 0.9rem; color: var(--primary); font-weight: 600;">
+                                ${calculateProgress(demand.steps)}%
+                            </span>
+                        </div>
+                        <div style="background: var(--gray-light); border-radius: 10px; height: 6px;">
+                            <div style="background: var(--primary); height: 100%; border-radius: 10px; width: ${calculateProgress(demand.steps)}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =============================================
+        // SISTEMA DE ETAPAS
+        // =============================================
+        async function toggleStep(demandId, stepId) {
+            const demand = allDemands.find(d => d.id === demandId);
+            if (!demand) return;
+
+            if (demand.created_by !== currentUser.id) {
+                alert('Apenas o gestor do projeto pode alterar as etapas!');
+                return;
+            }
+
+            const step = demand.steps.find(s => s.id === stepId);
+            if (step) {
+                step.completed = !step.completed;
+                
+                const progress = calculateProgress(demand.steps);
+                if (progress === 100) {
+                    demand.status = 'completed';
+                } else if (progress > 0 && demand.status === 'open') {
+                    demand.status = 'progress';
+                }
+                
+                await saveDemands();
+                updateDemandsUI();
+                updateDashboardDemands();
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE TIME TRACKER
+        // =============================================
+        function loadProjectsForTimeTracking() {
+            const select = document.getElementById('timerProject');
+            const manualSelect = document.getElementById('manualTimeProject');
+            
+            const availableDemands = allDemands.filter(demand => {
+                if (userProfile.user_type === 'manager') {
+                    return demand.created_by === currentUser.id && demand.status !== 'completed';
+                } else {
+                    return demand.status === 'open' || demand.status === 'progress';
+                }
+            });
+
+            const options = availableDemands.map(demand => 
+                `<option value="${demand.id}">${demand.title}</option>`
+            ).join('');
+            
+            select.innerHTML = '<option value="">Selecionar projeto...</option>' + options;
+            manualSelect.innerHTML = '<option value="">Selecionar projeto...</option>' + options;
+        }
+
+        function startTimer() {
+            const projectId = document.getElementById('timerProject').value;
+            if (!projectId) {
+                alert('Selecione um projeto para iniciar o timer!');
+                return;
+            }
+
+            timerRunning = true;
+            timerPaused = false;
+            timerStartTime = new Date();
+            timerElapsed = 0;
+            currentTimerProject = projectId;
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = false;
+
+            const project = allDemands.find(d => d.id === projectId);
+            document.getElementById('currentProject').textContent = project ? project.title : 'Nenhum';
+            document.getElementById('sessionStart').textContent = timerStartTime.toLocaleTimeString('pt-BR');
+
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function pauseTimer() {
+            if (timerRunning && !timerPaused) {
+                timerPaused = true;
+                clearInterval(timerInterval);
+                document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-play"></i> Continuar';
+            } else if (timerPaused) {
+                timerPaused = false;
+                timerStartTime = new Date(new Date() - timerElapsed * 1000);
+                timerInterval = setInterval(updateTimer, 1000);
+                document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-pause"></i> Pausar';
+            }
+        }
+
+        function stopTimer() {
+            if (!timerRunning) return;
+
+            timerRunning = false;
+            timerPaused = false;
+            clearInterval(timerInterval);
+
+            const endTime = new Date();
+            const hoursWorked = timerElapsed / 3600;
+
+            if (hoursWorked > 0) {
+                saveTimeEntry(currentTimerProject, hoursWorked, timerStartTime, endTime);
+            }
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-pause"></i> Pausar';
+
+            timerElapsed = 0;
+            currentTimerProject = null;
+            updateTimerDisplay();
+            
+            document.getElementById('currentProject').textContent = 'Nenhum';
+            document.getElementById('sessionStart').textContent = '--:--:--';
+            document.getElementById('sessionElapsed').textContent = '00:00:00';
+
+            loadTimeEntries();
+            updateReportsData();
+        }
+
+        function updateTimer() {
+            if (timerRunning && !timerPaused) {
+                const now = new Date();
+                timerElapsed = Math.floor((now - timerStartTime) / 1000);
+                updateTimerDisplay();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timerDisplay');
+            const sessionElapsed = document.getElementById('sessionElapsed');
+            
+            const hours = Math.floor(timerElapsed / 3600);
+            const minutes = Math.floor((timerElapsed % 3600) / 60);
+            const seconds = timerElapsed % 60;
+            
+            const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            display.textContent = timeString;
+            sessionElapsed.textContent = timeString;
+        }
+
+        function saveTimeEntry(projectId, hours, startTime, endTime) {
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            
+            const project = allDemands.find(d => d.id === projectId);
+            const description = `Trabalho em ${project ? project.title : 'Projeto'}`;
+            
+            const newEntry = {
+                id: 'time_' + Date.now(),
+                projectId: projectId,
+                projectName: project ? project.title : 'Projeto Desconhecido',
+                hours: hours,
+                description: description,
+                date: startTime.toISOString().split('T')[0],
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                created_at: new Date().toISOString()
+            };
+            
+            timeEntries.unshift(newEntry);
+            localStorage.setItem(`timeEntries_${currentUser.id}`, JSON.stringify(timeEntries));
+            
+            alert(`✅ Tempo registrado com sucesso!\n${hours.toFixed(2)} horas em ${project ? project.title : 'o projeto'}`);
+        }
+
+        function showAddManualTimeModal() {
+            document.getElementById('manualTimeDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('addManualTimeModal').classList.remove('hidden');
+        }
+
+        function addManualTime(event) {
+            event.preventDefault();
+            
+            const projectId = document.getElementById('manualTimeProject').value;
+            const date = document.getElementById('manualTimeDate').value;
+            const hours = parseFloat(document.getElementById('manualTimeHours').value);
+            const description = document.getElementById('manualTimeDescription').value;
+            
+            if (!projectId) {
+                alert('Selecione um projeto!');
+                return;
+            }
+            
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            const project = allDemands.find(d => d.id === projectId);
+            
+            const newEntry = {
+                id: 'time_' + Date.now(),
+                projectId: projectId,
+                projectName: project ? project.title : 'Projeto Desconhecido',
+                hours: hours,
+                description: description,
+                date: date,
+                startTime: new Date().toISOString(),
+                endTime: new Date().toISOString(),
+                manual: true,
+                created_at: new Date().toISOString()
+            };
+            
+            timeEntries.unshift(newEntry);
+            localStorage.setItem(`timeEntries_${currentUser.id}`, JSON.stringify(timeEntries));
+            
+            closeManualTimeModal();
+            loadTimeEntries();
+            updateReportsData();
+            
+            alert(`✅ ${hours} horas adicionadas manualmente ao projeto ${project ? project.title : ''}`);
+        }
+
+        function loadTimeEntries() {
+            const container = document.getElementById('timeEntries');
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            
+            if (timeEntries.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                        <i class="fas fa-clock" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Nenhum registro de tempo</p>
+                        <p style="font-size: 0.9rem;">Use o timer ou adicione tempo manualmente</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = timeEntries.map(entry => `
+                <div class="time-entry">
+                    <div class="time-entry-info">
+                        <div style="font-weight: 600; color: var(--dark);">${entry.projectName}</div>
+                        <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.25rem;">
+                            ${entry.description}
+                        </div>
+                        <div style="color: var(--gray); font-size: 0.8rem; margin-top: 0.25rem;">
+                            ${new Date(entry.date).toLocaleDateString('pt-BR')} 
+                            ${entry.manual ? '' : `• ${new Date(entry.startTime).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})} - ${new Date(entry.endTime).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`}
+                            ${entry.manual ? '<span style="background: var(--warning); color: white; padding: 0.1rem 0.5rem; border-radius: 12px; font-size: 0.7rem; margin-left: 0.5rem;">Manual</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="time-entry-actions">
+                        <span style="font-weight: 700; color: var(--primary);">${entry.hours.toFixed(2)}h</span>
+                        <button class="btn btn-danger btn-sm" onclick="deleteTimeEntry('${entry.id}')" style="margin-left: 1rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteTimeEntry(entryId) {
+            if (!confirm('Tem certeza que deseja excluir este registro de tempo?')) {
+                return;
+            }
+            
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            const filteredEntries = timeEntries.filter(entry => entry.id !== entryId);
+            localStorage.setItem(`timeEntries_${currentUser.id}`, JSON.stringify(filteredEntries));
+            
+            loadTimeEntries();
+            updateReportsData();
+        }
+
+        function startTimerForDemand() {
+            const demandTitle = document.getElementById('demandDetailsTitle').textContent;
+            const demand = allDemands.find(d => d.title === demandTitle);
+            
+            if (!demand) return;
+            
+            document.getElementById('timerProject').value = demand.id;
+            
+            closeDetailsModal();
+            showAppScreen('timeTracker');
+            
+            setTimeout(() => {
+                startTimer();
+            }, 500);
+        }
+
+        // =============================================
+        // SISTEMA DE RELATÓRIOS
+        // =============================================
+        function updateReportsData() {
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            
+            const totalHours = timeEntries.reduce((sum, entry) => sum + entry.hours, 0);
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+            
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthHours = timeEntries
+                .filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getMonth() === currentMonth && entryDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, entry) => sum + entry.hours, 0);
+            document.getElementById('monthHours').textContent = monthHours.toFixed(1) + 'h';
+            
+            const hourlyRate = userProfile.hourly_rate || 50;
+            const estimatedRevenue = totalHours * hourlyRate;
+            document.getElementById('estimatedRevenue').textContent = 'R$ ' + estimatedRevenue.toFixed(2);
+            
+            updateHoursByProjectChart(timeEntries);
+        }
+
+        function updateHoursByProjectChart(timeEntries) {
+            const container = document.getElementById('hoursByProject');
+            
+            const projectHours = {};
+            timeEntries.forEach(entry => {
+                if (!projectHours[entry.projectName]) {
+                    projectHours[entry.projectName] = 0;
+                }
+                projectHours[entry.projectName] += entry.hours;
+            });
+            
+            if (Object.keys(projectHours).length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--gray); padding: 2rem;">
+                        <i class="fas fa-chart-pie" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Nenhum dado para exibir</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            Object.entries(projectHours).forEach(([projectName, hours]) => {
+                const percentage = (hours / Object.values(projectHours).reduce((a, b) => a + b, 0)) * 100;
+                
+                html += `
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: between; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600;">${projectName}</span>
+                            <span style="color: var(--primary); font-weight: 600;">${hours.toFixed(1)}h (${percentage.toFixed(1)}%)</span>
+                        </div>
+                        <div style="background: var(--gray-light); border-radius: 10px; height: 8px;">
+                            <div style="background: var(--primary); height: 100%; border-radius: 10px; width: ${percentage}%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function generateTimeReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            const totalHours = timeEntries.reduce((sum, entry) => sum + entry.hours, 0);
+            const hourlyRate = userProfile.hourly_rate || 50;
+            const totalRevenue = totalHours * hourlyRate;
+            
+            doc.setFontSize(20);
+            doc.setTextColor(99, 102, 241);
+            doc.text('Relatório de Horas Trabalhadas', 20, 30);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')}`, 20, 40);
+            doc.text(`Por: ${userProfile.full_name}`, 20, 47);
+            
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Resumo', 20, 65);
+            
+            doc.setFontSize(12);
+            doc.text(`Total de Horas: ${totalHours.toFixed(2)}h`, 20, 75);
+            doc.text(`Taxa por Hora: R$ ${hourlyRate.toFixed(2)}`, 20, 82);
+            doc.text(`Faturamento Total: R$ ${totalRevenue.toFixed(2)}`, 20, 89);
+            
+            let yPosition = 110;
+            doc.setFontSize(16);
+            doc.text('Detalhes por Projeto', 20, yPosition);
+            yPosition += 10;
+            
+            const projectHours = {};
+            timeEntries.forEach(entry => {
+                if (!projectHours[entry.projectName]) {
+                    projectHours[entry.projectName] = 0;
+                }
+                projectHours[entry.projectName] += entry.hours;
+            });
+            
+            Object.entries(projectHours).forEach(([project, hours]) => {
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(12);
+                doc.text(`${project}: ${hours.toFixed(2)} horas (R$ ${(hours * hourlyRate).toFixed(2)})`, 20, yPosition);
+                yPosition += 7;
+            });
+            
+            doc.save(`relatorio-horas-${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+
+        function generateDetailedReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const timeEntries = JSON.parse(localStorage.getItem(`timeEntries_${currentUser.id}`) || '[]');
+            
+            doc.setFontSize(20);
+            doc.setTextColor(99, 102, 241);
+            doc.text('Relatório Detalhado de Atividades', 20, 30);
+            
+            let yPosition = 50;
+            
+            timeEntries.forEach((entry, index) => {
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`${new Date(entry.date).toLocaleDateString('pt-BR')} - ${entry.projectName}`, 20, yPosition);
+                yPosition += 5;
+                
+                doc.setTextColor(100, 100, 100);
+                doc.text(`${entry.description}`, 20, yPosition);
+                yPosition += 5;
+                
+                doc.setTextColor(99, 102, 241);
+                doc.text(`${entry.hours.toFixed(2)} horas ${entry.manual ? '(Manual)' : ''}`, 20, yPosition);
+                yPosition += 10;
+            });
+            
+            doc.save(`relatorio-detalhado-${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+
+        // =============================================
+        // SISTEMA DE PERFIL
+        // =============================================
+        function loadProfileData() {
+            document.getElementById('profileName').value = userProfile.full_name;
+            document.getElementById('profileEmail').value = userProfile.email;
+            document.getElementById('profilePhone').value = userProfile.phone || '';
+            document.getElementById('profileLocation').value = userProfile.location || '';
+            document.getElementById('profileTitle').value = userProfile.title || '';
+            document.getElementById('profileHourlyRate').value = userProfile.hourly_rate || '';
+            document.getElementById('profileSkills').value = userProfile.skills || '';
+            document.getElementById('profileBio').value = userProfile.bio || '';
+        }
+
+        function updateProfile(event) {
+            event.preventDefault();
+            
+            userProfile.full_name = document.getElementById('profileName').value;
+            userProfile.email = document.getElementById('profileEmail').value;
+            userProfile.phone = document.getElementById('profilePhone').value;
+            userProfile.location = document.getElementById('profileLocation').value;
+            
+            saveUserProfile();
+            updateUI();
+            
+            alert('Perfil atualizado com sucesso!');
+        }
+
+        function updateProfessionalInfo() {
+            userProfile.title = document.getElementById('profileTitle').value;
+            userProfile.hourly_rate = parseFloat(document.getElementById('profileHourlyRate').value) || 0;
+            userProfile.skills = document.getElementById('profileSkills').value;
+            userProfile.bio = document.getElementById('profileBio').value;
+            
+            saveUserProfile();
+            
+            alert('Informações profissionais atualizadas!');
+        }
+
+        // =============================================
+        // INICIALIZAÇÃO DO SISTEMA
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                loadUserProfile().then(() => {
+                    document.getElementById('loginScreen').classList.remove('active');
+                    document.getElementById('appScreen').classList.add('active');
+                    updateUI();
+                    loadDashboardData();
+                    loadTimeEntries();
+                    loadProjectsForTimeTracking();
+                    updateReportsData();
+                    loadChatList();
+                });
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('demandDeadline').min = today;
+            document.getElementById('editDemandDeadline').min = today;
+            document.getElementById('manualTimeDate').max = today;
+        });
+    </script>
+</body>
+</html>
